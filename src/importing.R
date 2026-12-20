@@ -1,5 +1,5 @@
-teams<-read.csv("C:\\Users\\USER\\Desktop\\BigProject\\Big Data project\\Data\\teams_data.csv")
-folder_path <- ("C:\\Users\\USER\\Desktop\\BigProject\\Big Data project\\Data")
+folder_path <- "data"  # relative to the project root (open the .Rproj or run from the project folder)
+teams <- read.csv(file.path(folder_path, "teams_data.csv"))
 players_data      <- read.csv(file.path(folder_path, "players_data.csv"), stringsAsFactors = FALSE)
 attacking_data    <- read.csv(file.path(folder_path, "attacking_data.csv"), stringsAsFactors = FALSE)
 attempts_data     <- read.csv(file.path(folder_path, "attempts_data.csv"), stringsAsFactors = FALSE)

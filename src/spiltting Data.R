@@ -1,6 +1,6 @@
 
 # Export the cleaned dataset
-write.csv(df, "cleaned_dataset.csv", row.names = FALSE)
+write.csv(df, "data/cleaned_dataset.csv", row.names = FALSE)
 
 # Set seed for reproducibility
 set.seed(123)
@@ -23,5 +23,5 @@ nrow(train_df) / nrow(df)
 nrow(test_df) / nrow(df)
 
 # Export training and testing datasets
-write.csv(train_df, "train_dataset.csv", row.names = FALSE)
-write.csv(test_df, "test_dataset.csv", row.names = FALSE)
+write.csv(train_df, "data/train_dataset.csv", row.names = FALSE)
+write.csv(test_df, "data/test_dataset.csv", row.names = FALSE)

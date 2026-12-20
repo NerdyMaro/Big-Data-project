@@ -1,0 +1,1067 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\lstset{
+    language=R,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{lavender!8},
+    commentstyle=\color{purple!60!black}\itshape,
+    keywordstyle=\color{magenta}\bfseries,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    rulecolor=\color{purple!40},
+    breaklines=true,
+    numbers=left,
+    numbersep=8pt,
+    showstringspaces=false,
+    keepspaces=true,
+    tabsize=2,
+    literate={str}{{\textcolor{magenta}{str}}}3
+}
+
+
+\lstdefinelanguage{R}{
+    keywords={
+        if, else, repeat, while, function, for, in,
+        next, break, TRUE, FALSE, NULL, NA, NaN, Inf,
+        NA_integer_, str, NA_real_, NA_complex_, NA_character_
+    },
+    otherkeywords={
+        <-, <<-, ->, ->>, =, @, ~, :, ::
+    },
+    sensitive=true,
+    alsoletter={.},
+    comment=[l]{\#},
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\geometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+\onehalfspacing
+
+
+
+\definecolor{Lavender}{HTML}{B497D6}
+\definecolor{lavender}{HTML}{F4EFFA}
+\definecolor{LightLavender}{RGB}{238,230,250}\definecolor{DeepPurple}{HTML}{694B8E}
+\definecolor{SoftPurple}{HTML}{D8C7EB}
+
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=DeepPurple,
+    urlcolor=DeepPurple,
+    citecolor=DeepPurple
+}
+
+
+\titleformat{\chapter}
+{\normalfont\huge\bfseries\color{DeepPurple}}
+{\thechapter}{20pt}{}
+
+\titleformat{\section}
+{\normalfont\Large\bfseries\color{DeepPurple}}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\normalfont\large\bfseries\color{Lavender}}
+{\thesubsection}{1em}{}
+
+% ================= HEADER & FOOTER =================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{DeepPurple}{UEFA Champions League Analysis}}
+\fancyhead[R]{\textcolor{DeepPurple}{2025}}
+\fancyfoot[C]{\textcolor{DeepPurple}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{
+    \color{Lavender}\leaders\hrule height \headrulewidth\hfill}}
+
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    \vspace*{2cm}
+
+    {\color{Lavender}\rule{\textwidth}{2pt}}
+
+    \vspace{1cm}
+
+    {\Huge\bfseries\color{DeepPurple}
+    Football Data Analysis: Statistical Insights and Player Clustering
+    }
+
+    \vspace{0.5cm}
+
+    {\LARGE\bfseries\color{DeepPurple}
+    of UEFA Champions League 2025 Players
+    }
+
+    \vspace{1cm}
+
+    {\color{Lavender}\rule{\textwidth}{2pt}}
+
+    \vspace{2cm}
+
+
+
+    \vspace{2cm}
+\begin{flushleft}
+    \large
+    \textbf{\textcolor{DeepPurple}{Prepared by:}}
+
+    \vspace{0.3cm}
+
+    \begin{tabular}{ll}
+        Ahmed Mohamed Emara &  24P0359\\
+        Hajar Mohammed Ammar &  24P0217 \\
+        Mohamed Fawzy Elsherbiny &  23P0447\\
+    \end{tabular}
+
+    \vspace{1cm}
+
+
+    \textbf{\textcolor{DeepPurple}{Supervised by:}}\\
+    T.A Akram Tarek Mohammed
+
+    \vspace{1cm}
+
+    \textbf{\textcolor{DeepPurple}{Course:}}\\
+    Big Data Analytics
+    \end{flushleft}
+
+    \vfill
+
+    {\large Academic Year 2025--2026}
+
+\end{titlepage}
+
+
+\tableofcontents
+\newpage
+
+
+\chapter{Introduction}
+
+\section{Project Overview}
+
+This project focuses on analyzing UEFA Champions League 2025
+players' statistics using statistical analysis and R language.
+
+The analysis explores player characteristics, performance
+indicators, and relationships between different variables.
+It also aims to identify groups of players with similar
+performance characteristics.
+
+\section{Problem Definition}
+
+The project addresses the problem of understanding how UEFA Champions League
+players differ in their characteristics and on-field performance. The dataset
+contains multiple player attributes and performance indicators, so descriptive
+analysis is needed to summarize the population, statistical tests are needed
+to examine differences between playing positions, and analytical models are
+needed to investigate performance relationships and identify groups of
+players with similar statistical profiles.
+
+The analysis is limited to the variables available in the selected dataset;
+therefore, the results describe statistical patterns in these records and do
+not establish that any single factor causes a player's performance.
+\newpage
+\section{Project Objectives}
+
+The main objectives of this project are:
+
+\begin{itemize}
+    \item Analyze the distribution of players based on age,
+    nationality, and playing position.
+
+    \item Explore relationships between playing time and
+    player performance.
+
+    \item Compare goal-scoring performance across different
+    playing positions.
+
+    \item Apply hypothesis testing to investigate statistical
+    differences between player groups.
+
+    \item Use Linear Regression to study the relationship
+    between passes attempted and passes completed.
+
+    \item Apply K-Means clustering to group players according
+    to their performance statistics.
+\end{itemize}
+
+%
+\chapter{Dataset Description}
+
+\section{Dataset Source}
+
+The dataset used in this project is
+\textbf{UEFA Champions League 2025 Players Data},
+obtained from Kaggle.
+
+\begin{itemize}
+    \item Dataset Platform: Kaggle
+    \item Dataset Name: UEFA Champions League 2025 Players Data
+    \item Number of Records: 909
+    \item Number of Variables: 60
+\end{itemize}
+
+
+
+\section{Dataset Features}
+
+% REQUIRED BEFORE FINAL SUBMISSION: Add the specification's 14-variable
+% data dictionary here, with each exact column name, R data type, and unit.
+% These details cannot be safely inferred from the report alone. Obtain them
+% from str() / sapply(df, class) and the dataset documentation.
+
+The dataset contains player information and performance
+statistics, including:
+
+\begin{itemize}
+    \item Player Information: Name, age, nationality, and team.
+    \item Physical Attributes: Height and weight.
+    \item Attacking Statistics: Goals, assists, and attempts.
+    \item Defensive Statistics: Tackles, clearances, and
+    balls recovered.
+    \item Playing Statistics: Minutes played and match
+    appearances.
+\end{itemize}
+
+
+\chapter{Data Preprocessing}
+
+\section{Data Inspection}
+
+The dataset was initially inspected to understand its
+structure, dimensions, variable types, and missing values.
+\begin{lstlisting}
+names(df) #to display names of columns
+str(df)  
+summary(df)
+dim(df)
+\end{lstlisting}
+
+\section{Data Cleaning}
+
+The preprocessing stage included:
+
+\begin{itemize}
+    \item Checking for missing values.
+    \item Handling missing observations.
+    \item Checking for duplicate records.
+    \item Inspecting variable data types.
+    \item Identifying unnecessary or duplicated columns.
+    \item Checking unusual and unknown values.
+\end{itemize}
+\newpage
+\begin{lstlisting}
+# images and logos aren't important for my analysis  
+df$player_image<-NULL
+df$logo<-NULL
+
+colMeans(is.na(df)) * 100
+#weight is 83% na and height is 80.29
+df$weight.kg.<- NULL
+df$height.cm.<- NULL
+
+colSums(is.na(df))
+#some columns have exactly 182 missing values.
+names(df)[colSums(is.na(df)) == 182]
+# i want to display those 182 players
+df[is.na(df$minutes_played),
+   c("player_name", "field_position", "team")]
+table(df$minutes_played, useNA = "ifany")
+table(df$matches_appearance, useNA = "ifany")
+
+#i want to check if the 182 player are the same NA for all the columns 
+for (col in names(df)) {
+  if (sum(is.na(df[[col]])) == 182) {
+    print(col)
+    print(all(is.na(df[[col]]) == is.na(df$matches_appearance)))
+  }
+}
+#they happend to be the same!!
+
+#dropping them
+df <- df[!is.na(df$matches_appearance), ]
+
+
+table(df$position)
+sum(df$position=="UNKNOWN") #alot of positions are UNKNOWN 
+table(df$field_position)# field position is just more general than position.  
+sum(is.na(df$field_position)) #field_position has no Null or Unknown values
+
+#dropping position because it has alot of nulls and filed_positon is enough
+df$position <- NULL
+
+sum(duplicated(df)) # no duplicated data
+\end{lstlisting}
+\section{Final Dataset}
+
+% REQUIRED DELIVERABLE: Export the cleaned dataset from R as a CSV file
+% (for example, write.csv(cleaned_data, "cleaned_ucl_players.csv", row.names=FALSE)).
+% The CSV file itself cannot be created or verified from this LaTeX report.
+
+After preprocessing, the dataset contained 727 player records. The merged
+version contained 60 variables before duplicated columns introduced by the
+merge were removed. After removing those duplicated merge columns, the
+analysis dataset contained 55 variables.
+
+% CONFIRMATION REQUIRED: The 59-to-50 reduction is based on the project
+% information supplied for this revision. Ensure the R cleaning script
+% performs the same duplicate-column removal before exporting the CSV.
+
+
+\section{Dataset Splitting}
+
+After cleaning the dataset, it was divided into
+training and testing sets to prepare the data
+for machine learning tasks.
+
+An 80:20 splitting ratio was used, where 80\%
+of the observations were assigned to the
+training set and 20\% to the testing set.
+
+The \texttt{set.seed()} function was used to
+ensure reproducibility of the splitting process.
+
+\begin{itemize}
+    \item Training Set: 581 observations.
+    \item Testing Set: 146 observations.
+\end{itemize}
+
+Both sets contain the same 55 variables as
+the cleaned dataset.
+
+\chapter{Exploratory Data Analysis (EDA)}
+
+\section{Age Distribution}
+
+This visualization explores the distribution of players'
+ages in the dataset.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{age dist.png}
+    \caption{Age Distribution of Players}
+    \label{fig:age}
+\end{figure}
+
+\textbf{Observation:}
+
+The age distribution is right-skewed, peaking at ages 20--25 (approximately 300 players), followed by ages 25--30 (approximately 230 players).
+\newpage
+\section{Players by Position}
+
+This chart shows the number of players in each playing
+position.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chart.png}
+    \caption{Number of Players by Position}
+    \label{fig:position}
+\end{figure}
+
+\textbf{Observation:}
+
+Midfielders are the most frequent position. Midfielders and defenders together account for more than 70\% of the players, while goalkeepers make up a small minority.
+\newpage
+\section{Goals Distribution}
+
+This histogram illustrates how goals are distributed
+among players.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{goaldist.png}
+    \caption{Goals Distribution}
+    \label{fig:goals}
+\end{figure}
+
+\textbf{Observation:}
+
+The distribution is strongly right-skewed, with the majority of records in the 0--1 goals range (more than 500 players).
+
+\section{Average Goals by Position}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{avgGoalsBypos.png}
+    \caption{Average Goals by Playing Position}
+    \label{fig:avggoals}
+\end{figure}
+
+\textbf{Observation:}
+Forwards are the players who score the most goals, with an average exceeding 0.6 goals per player.
+\section{Goals vs. Minutes Played}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{goalsVSminutesPlayed.png}
+    \caption{Goals vs. Minutes Played}
+    \label{fig:minutes}
+\end{figure}
+
+\textbf{Observation:}
+
+Most records sit at 0 goals across all minute totals, with a weak positive trend where higher goal counts (up to 5) appear mostly after 150–200 minutes played.
+
+
+
+\section{Average Assists by Position}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{avgAssistBypos.png}
+    \caption{Average Assists by Position}
+    \label{fig:avg_assists}
+\end{figure}
+
+\textbf{Observation:}
+
+Forward has the highest average assists (0.368), followed by Midfielder (~0.22) and Defender (~0.15), while Goalkeeper is near zero.
+
+
+\section{Top 10 Goal Scorers}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{top10scorers.png}
+    \caption{Top 10 Goal Scorers}
+    \label{fig:top_scorers}
+\end{figure}
+
+\textbf{Observation:}
+Viktor Gyökeres, Raphinha, Robert Lewandowski, and Harry Kane are tied at the top with 5 goals each.
+
+
+\section{Goals vs Assists}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{goalsVSassists.png}
+    \caption{Relationship Between Goals and Assists}
+    \label{fig:goals_assists}
+\end{figure}
+
+\textbf{Observation:}
+
+Goals and assists show no strong linear relationship, with discrete integer values forming vertical columns across 0–5 goals and 0–4 assists.
+
+\section{Top 10 Nationalities}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{COUNTRIES.png}
+    \caption{Top 10 Nationalities}
+    \label{fig:nationalities}
+\end{figure}
+
+\textbf{Observation:}
+
+France leads with 66 players, followed by Spain with 56 and Germany with 51.
+
+\section{Top 10 Teams by Goals}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{top10teams.png}
+    \caption{Top 10 Teams by Total Goals}
+    \label{fig:top_teams}
+\end{figure}
+
+\textbf{Observation:}
+
+FC Barcelona recorded the highest team total in this dataset, with 14 goals. 
+
+
+\section{Passing Accuracy by Position}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{passingAcc.png}
+    \caption{Passing Accuracy by Position}
+    \label{fig:passing_accuracy}
+\end{figure}
+
+\textbf{Observation:}
+
+All four positions have high median values, but some players have much lower values. Defenders and midfielders have the most noticeable low outliers, reaching 0\%.
+% Add more EDA visualizations using the same structure.
+
+\chapter{Hypothesis Testing}
+
+\section{Independent T-Test}
+
+\subsection{Research Question}
+
+Do forwards score significantly more goals than midfielders?
+
+\subsection{Hypotheses}
+
+\begin{itemize}
+    \item $H_0$: There is no significant difference in the
+    average number of goals scored by forwards and midfielders.
+
+    \item $H_1$: There is a significant difference in the
+    average number of goals scored by forwards and midfielders.
+\end{itemize}
+
+\subsection{Results}
+
+The Welch Two-Sample T-Test produced the following results:
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{grey!5}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+T-statistic & 4.262 \\
+Degrees of Freedom & 219.99 \\
+P-value & 0.00003006 \\
+95\% Confidence Interval & (0.2208, 0.6006) \\
+Forward Mean & 0.6626 \\
+Midfielder Mean & 0.2519 \\
+\bottomrule
+\end{tabular}
+\caption{T-Test Results}
+
+\end{table}
+
+\subsection{Conclusion}
+
+Since the p-value is less than 0.05, the null hypothesis
+is rejected.
+
+The results indicate a statistically significant difference
+in goals scored between forwards and midfielders.
+Forwards scored more goals on average in this dataset.
+
+
+\section{One-Way ANOVA}
+
+\subsection{Research Question}
+
+Is there a significant difference in average goals scored
+among the four player positions?
+
+\subsection{Hypotheses}
+
+\begin{itemize}
+    \item $H_0$: All four player positions have equal
+    average goals.
+
+    \item $H_1$: At least one player position has a
+    different average number of goals.
+\end{itemize}
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{gray!15}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+F-statistic & 24.23 \\
+Degrees of Freedom & (3, 723) \\
+P-value & $5.97 \times 10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\caption{ANOVA Results}
+\end{table}
+
+\subsection{Assumption Checks}
+
+The Shapiro-Wilk test and Bartlett's test were used to
+check the normality and equal-variance assumptions.
+
+\begin{itemize}
+    \item Shapiro-Wilk p-value: $< 2.2 \times 10^{-16}$
+    \item Bartlett's test p-value: $< 2.2 \times 10^{-16}$
+\end{itemize}
+
+The results indicate that the normality and equal-variance
+assumptions were not satisfied. Therefore, the ANOVA
+findings should be interpreted cautiously.
+
+\subsection{Post-hoc Tukey Test}
+
+The Tukey Honestly Significant Difference (HSD) test
+was performed to identify which pairs of player
+positions differ significantly in their average
+number of goals.
+
+The Tukey HSD output obtained from R is shown in
+Figure~\ref{fig:tukey-output}.
+
+
+The results of the pairwise comparisons are presented
+in Table~\ref{tab:tukey}.
+
+\begin{table}[H]
+\centering
+\caption{Tukey HSD Pairwise Comparisons}
+\label{tab:tukey}
+\small
+\rowcolors{2}{LightLavender}{gray!15}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Comparison} & \textbf{Mean Difference} &
+\textbf{Adjusted p-value} & \textbf{Result} \\
+\midrule
+Forward - Defender & 0.5371 & $<0.0001$ & Significant \\
+Goalkeeper - Defender & -0.1255 & 0.6308 & Not Significant \\
+Midfielder - Defender & 0.1264 & 0.1564 & Not Significant \\
+Goalkeeper - Forward & -0.6626 & $<0.0001$ & Significant \\
+Midfielder - Forward & -0.4107 & $<0.0001$ & Significant \\
+Midfielder - Goalkeeper & 0.2519 & 0.0759 & Not Significant \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The results show significant differences between
+forwards and each of the other three positions.
+However, no statistically significant differences
+were found among defenders, goalkeepers, and
+midfielders at the 0.05 significance level.
+
+This indicates that forwards have significantly
+different goal-scoring performance compared with
+the other player positions.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{image.png}
+\caption{Tukey HSD Test Output in R}
+\label{fig:tukey-output}
+\end{figure}
+
+\subsection{Conclusion}
+
+
+The ANOVA revealed significant differences in average goals among player positions. Tukey HSD showed that forwards differ significantly from the other positions; however, the results should be interpreted cautiously due to violated assumptions.
+
+
+
+
+\chapter{Linear Regression}
+
+\section{Research Question}
+
+Can the number of passes attempted predict the number of
+passes completed by a player?
+
+\section{Variables}
+
+\begin{itemize}
+    \item Independent Variable (X): Passes Attempted.
+    \item Dependent Variable (Y): Passes Completed.
+\end{itemize}
+
+\section{Why Linear Regression Was Selected}
+
+Simple Linear Regression was selected because the research question examines
+whether one numerical predictor (passes attempted) is associated with a
+numerical response (passes completed). It provides an interpretable estimate
+of the direction and strength of the linear relationship between the two
+variables. The model was trained using the training dataset and evaluated
+using the testing dataset to assess its predictive performance on unseen data.
+
+\section{Regression Model}
+
+A Simple Linear Regression model was applied:
+
+\[
+Passes\ Completed = \beta_0 + \beta_1(Passes\ Attempted) + \epsilon
+\]
+
+The estimated regression equation based on the training dataset is:
+
+\[
+Passes\ Completed = -4.748360 + 0.919478(Passes\ Attempted)
+\]
+
+\section{Training Results}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{grey!5}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Intercept & -4.748360 \\
+Passes Attempted Coefficient & 0.919478 \\
+P-value & $< 2.2 \times 10^{-16}$ \\
+Multiple R-squared & 0.9896 \\
+Adjusted R-squared & 0.9895 \\
+F-statistic & $5.488 \times 10^4$ \\
+Residual Standard Error & 7.237 \\
+\bottomrule
+\end{tabular}
+\caption{Linear Regression Training Results}
+\end{table}
+
+\section{Testing Results}
+
+The trained model was evaluated using the testing dataset.
+The following metrics were calculated by comparing the predicted values
+with the actual number of passes completed.
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{grey!5}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Root Mean Squared Error (RMSE) & 7.519767 \\
+Mean Absolute Error (MAE) & 5.162916 \\
+Test R-squared & 0.9888836 \\
+\bottomrule
+\end{tabular}
+\caption{Linear Regression Testing Results}
+\end{table}
+
+\section{Regression Visualization}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{Screenshot 2026-12-20 204329.png}
+    \caption{Linear Regression: Passes Attempted vs Passes Completed}
+    \label{fig:regression}
+\end{figure}
+
+\section{Interpretation}
+
+The estimated coefficient for passes attempted is positive (0.919478),
+indicating that for each additional pass attempted, the predicted number of
+passes completed increases by approximately 0.92 passes.
+
+The training results show a very strong linear relationship, with an
+$R^2$ value of 0.9896. The model was then evaluated on the testing dataset,
+achieving a Test $R^2$ of 0.9888836.
+
+The RMSE was 7.519767, while the MAE was 5.162916. These values indicate
+that the model's predictions differ from the actual number of completed
+passes by approximately 5.16 passes on average in absolute terms.
+
+The similar training and testing $R^2$ values suggest that the model
+maintains strong predictive performance on unseen data and does not show
+a substantial drop in performance between the two datasets.
+
+
+
+\chapter{K-Means Clustering}
+
+\section{Introduction}
+
+K-Means is an unsupervised machine learning algorithm
+used to divide observations into groups (clusters) based
+on similarity.
+
+In this project, K-Means is applied to group football
+players according to their performance statistics.
+
+\section{Why K-Means Was Selected}
+
+K-Means was selected because the objective is to discover
+groups of players with similar profiles without using
+predefined class labels. The selected performance
+measures are numerical, and standardizing them before
+clustering allows the algorithm to compare players without
+letting minutes played dominate solely because of its
+larger numerical scale. The resulting clusters are
+exploratory groups and should not be interpreted as
+official player roles.
+
+\section{Selected Variables}
+
+The following numerical variables were selected for
+clustering:
+
+\begin{itemize}
+    \item Goals
+    \item Assists
+    \item Minutes Played
+    \item Passing Accuracy
+\end{itemize}
+
+These variables were chosen to represent different
+aspects of player performance, including attacking
+contributions and playing time.
+
+\section{Data Scaling}
+
+The selected variables were standardized before applying
+K-Means because they have different measurement scales.
+
+Scaling ensures that variables with larger numerical
+values do not dominate the clustering process.
+
+\newpage
+
+\section{Choosing the Optimal Number of Clusters}
+
+The Elbow Method was used to determine a suitable
+number of clusters. The Total Within-Cluster Sum of
+Squares (WSS) was calculated for values of \(K\)
+ranging from 1 to 10.
+
+As shown in the Elbow Method plot, the WSS decreases
+significantly as the number of clusters increases
+up to approximately \(K=5\). After this point, the rate
+of decrease becomes smaller overall, indicating that
+adding more clusters provides less improvement.
+
+Therefore, \(K=5\) was selected as a reasonable choice
+for the K-Means clustering model.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{wcss.png}
+    \caption{Elbow Method for Selecting the Number of Clusters}
+    \label{fig:elbow}
+\end{figure}
+
+\section{Clustering Results}
+
+The K-Means algorithm was applied using five clusters
+(\(K=5\)). The resulting visualization shows how players
+are distributed according to their goals and assists.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{kmeans.png}
+    \caption{K-Means Clustering Results}
+    \label{fig:kmeans}
+\end{figure}
+
+The plot shows that most players are concentrated in
+the lower performance region, while smaller groups
+represent players with different attacking contributions.
+
+This indicates that players have varying performance
+patterns, with a relatively small number of players
+showing higher attacking contributions.
+
+\section{Cluster Evaluation}
+
+The clustering model was evaluated using the cluster
+sizes, the Total Within-Cluster Sum of Squares (WSS),
+and the Average Silhouette Score.
+
+\subsection{Cluster Sizes}
+
+The 727 players were distributed among the five
+clusters as shown in Table~\ref{tab:cluster_sizes}.
+
+\begin{table}[H]
+\centering
+\caption{Number of Players in Each Cluster}
+\label{tab:cluster_sizes}
+\begin{tabular}{|c|c|c|}
+\hline
+\rowcolor{LightLavender}
+\textbf{Cluster} & \textbf{Number of Players} & \textbf{Percentage} \\
+\hline
+1 & 233 & 32.05\% \\
+2 & 101 & 13.89\% \\
+3 & 293 & 40.30\% \\
+4 & 62  & 8.53\% \\
+5 & 38  & 5.23\% \\
+\hline
+\rowcolor{grey!10}
+\textbf{Total} & \textbf{727} & \textbf{100\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+Cluster 3 contains the largest number of players,
+with 293 players (40.30\%), whereas Cluster 5 contains
+the smallest number, with 38 players (5.23\%).
+
+\subsection{Elbow Method WSS Values}
+
+The WSS values obtained for different numbers of
+clusters are presented in Table~\ref{tab:wss}.
+
+\begin{table}[H]
+\centering
+\caption{WSS Values for Different Numbers of Clusters}
+\label{tab:wss}
+\begin{tabular}{|c|c|}
+\hline
+\rowcolor{LightLavender}
+\textbf{Number of Clusters (K)} & \textbf{Total WSS} \\
+\hline
+1  & 2904.0000 \\
+2  & 2191.7906 \\
+3  & 1695.8808 \\
+4  & 1308.6253 \\
+5  & 942.8461 \\
+6  & 827.7482 \\
+7  & 771.7906 \\
+8  & 658.8698 \\
+9  & 602.8828 \\
+10 & 540.5899 \\
+\hline
+\end{tabular}
+\end{table}
+
+The WSS decreases substantially as the number of
+clusters increases from 1 to 5. Beyond \(K=5\),
+the decrease becomes less pronounced overall.
+This supports selecting five clusters as a reasonable
+choice for this analysis.
+
+\subsection{Silhouette Score}
+
+The clustering quality was further evaluated using
+the Average Silhouette Score, which measures how
+well each player fits within their assigned cluster
+compared with other clusters.
+
+The resulting Average Silhouette Score was:
+
+\[
+\text{Average Silhouette Score} = 0.3913707
+\]
+
+This value indicates a moderate clustering structure.
+It suggests that players are reasonably grouped within
+their assigned clusters, although some overlap may
+exist between different clusters.
+
+Overall, the K-Means model provides a useful
+exploratory grouping of players, but the separation
+between clusters is not particularly strong.
+\newpage
+\section{Cluster Interpretation}
+
+To understand the characteristics of each cluster,
+the average values of the selected variables were
+calculated. The results are presented in
+Table~\ref{tab:cluster_averages}.
+
+\begin{table}[H]
+\centering
+\caption{Average Performance Statistics for Each Cluster}
+\label{tab:cluster_averages}
+\small
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\rowcolor{LightLavender}
+\textbf{Cluster} & \textbf{Goals} & \textbf{Assists} &
+\textbf{Minutes Played} & \textbf{Passing Accuracy} \\
+\hline
+1 & 0.159 & 0.000 & 296.91 & 85.16 \\
+2 & 0.337 & 1.337 & 269.31 & 83.54 \\
+3 & 0.085 & 0.010 & 93.31 & 85.86 \\
+4 & 0.065 & 0.065 & 64.60 & 44.13 \\
+5 & 2.789 & 0.421 & 282.08 & 80.83 \\
+\hline
+\end{tabular}
+\end{table}
+
+The cluster averages reveal different performance
+patterns among the players:
+
+\begin{itemize}
+
+    \item \textbf{Cluster 1:} Players with relatively high
+    playing time, but low goal-scoring and assisting
+    averages.
+
+    \item \textbf{Cluster 2:} Players with the highest
+    average number of assists, indicating a stronger
+    contribution to creating scoring opportunities.
+
+    \item \textbf{Cluster 3:} The largest group, characterized
+    by relatively low playing time and low attacking
+    contributions.
+
+    \item \textbf{Cluster 4:} Players with the lowest average
+    playing time and noticeably lower passing accuracy
+    compared with the other clusters.
+
+    \item \textbf{Cluster 5:} Players with the highest
+    average number of goals, indicating a stronger
+    goal-scoring contribution.
+
+\end{itemize}
+
+These descriptions are based on the average values of
+the selected variables and do not represent official
+player positions or roles.
+
+
+
+\chapter{Conclusion}
+
+
+This project analyzed UEFA Champions League 2025 player statistics through data preprocessing, exploratory data analysis, hypothesis testing, Linear Regression, and K-Means clustering.
+
+First, the exploratory analysis examined player age, nationality, and playing-position distributions. France had the highest number of players (66), followed by Spain (56) and Germany (51). The cleaned dataset contained 727 player records.
+
+Second, the analysis explored player performance across different positions. Forwards had the highest mean number of goals (0.6626), followed by midfielders (0.2519). The Welch two-sample test showed a statistically significant difference between the two groups (t = 4.262, p = 0.00003006).
+
+Third, the one-way ANOVA indicated significant differences in mean goals among the four playing positions (F = 24.23, p = 5.97 $\times 10^{-15}$). The Tukey HSD test revealed significant differences between forwards and defenders, forwards and midfielders, and forwards and goalkeepers. No significant differences were found among the other position pairs. However, the assumption tests indicated violations of normality and equal variances, so the results should be interpreted cautiously.
+
+Fourth, Linear Regression was used to examine the relationship between passes attempted and passes completed. The model achieved a training $R^2$ of 0.9896 and a test $R^2$ of 0.9889, indicating a strong relationship and good predictive performance on the test data.
+
+Finally, K-Means clustering was applied to goals, assists, minutes played, and passing accuracy after standardization. Five clusters were selected using the Elbow Method. The model produced an average Silhouette Score of 0.3914, indicating moderate cluster separation. The largest cluster contained 293 players, while the smallest contained 38 players.
+
+Overall, the project revealed several patterns in player performance and demonstrated the usefulness of statistical analysis and machine learning techniques for exploring football data. It also highlighted the importance of considering model limitations when interpreting results.
+
+
+\newpage
+\chapter{Project Resources and References}
+
+\section {Project Repository}
+
+The complete source code and project files are available at:
+
+\url{https://github.com/NerdyMaro/Big-Data-project} 
+
+\section {References}
+\addcontentsline{toc}{chapter}{References}
+
+\begin{enumerate}
+    \item Kaggle, UEFA Champions League 2025 Players Data.
+    \url{https://www.kaggle.com/datasets/pabloramoswilkins/ucl-2025-players-data}
+
+    \item R Documentation.
+    \url{https://www.r-project.org/}
+\end{enumerate}
+
+\end{document}
