@@ -31,7 +31,8 @@ boxplot(top_speed ~ as.factor(position),
         data = anova_data,
         main = "Top Speed Distribution by Position",
         xlab = "Player Position",
-        ylab = "Top Speed (km/h)")
+        ylab = "Top Speed (km/h)",
+        col = "pink")
 
 
 # 4. Fit the ANOVA Model
