@@ -80,6 +80,7 @@
 \titleformat{\chapter}
 {\normalfont\huge\bfseries\color{DeepPurple}}
 {\thechapter}{20pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
 
 \titleformat{\section}
 {\normalfont\Large\bfseries\color{DeepPurple}}
@@ -190,7 +191,6 @@ players with similar statistical profiles.
 The analysis is limited to the variables available in the selected dataset;
 therefore, the results describe statistical patterns in these records and do
 not establish that any single factor causes a player's performance.
-\newpage
 \section{Project Objectives}
 
 The main objectives of this project are:
@@ -382,7 +382,6 @@ Exactly 182 rows were missing every performance statistic. These
 are 181 players with no recorded match data and the Aston Villa
 row with no players. Since no statistic can be computed for them,
 they were removed.
-\newpage
 \begin{lstlisting}
 # images and logos aren't important for my analysis
 df$player_image<-NULL
@@ -468,7 +467,7 @@ ages in the dataset.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{age dist.png}
+    \includegraphics[width=0.7\textwidth]{age dist.png}
     \caption{Age Distribution of Players}
     \label{fig:age}
 \end{figure}
@@ -480,7 +479,6 @@ The age distribution is right-skewed, peaking at ages 20--25 (300 players), foll
 \textbf{Interpretation:}
 
 Champions League squads rely mostly on players in their early-to-mid twenties. Few players remain at this level past 35, which is consistent with the physical demands of elite football.
-\newpage
 \section{Players by Position}
 
 This chart shows the number of players in each playing
@@ -488,7 +486,7 @@ position.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{chart.png}
+    \includegraphics[width=0.7\textwidth]{chart.png}
     \caption{Number of Players by Position}
     \label{fig:position}
 \end{figure}
@@ -500,7 +498,6 @@ Midfielders are the most frequent position (36.6\%), followed by defenders (34.0
 \textbf{Interpretation:}
 
 The split mirrors how teams line up: most outfield places go to defenders and midfielders, and only one goalkeeper plays at a time. Because positions are unevenly sized, the later comparisons between positions use averages and tests that account for group size rather than raw totals.
-\newpage
 \section{Goals Distribution}
 
 This bar chart shows how many players scored each number
@@ -508,7 +505,7 @@ of goals.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{goaldist.png}
+    \includegraphics[width=0.7\textwidth]{goaldist.png}
     \caption{Goals Distribution}
     \label{fig:goals}
 \end{figure}
@@ -525,7 +522,7 @@ Goal-scoring is concentrated in a small group of players. This heavy skew means 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{avgGoalsBypos.png}
+    \includegraphics[width=0.7\textwidth]{avgGoalsBypos.png}
     \caption{Average Goals by Playing Position}
     \label{fig:avggoals}
 \end{figure}
@@ -540,7 +537,7 @@ Goal-scoring follows the attacking role of each position. Forwards average more 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{goalsVSminutesPlayed.png}
+    \includegraphics[width=0.8\textwidth]{goalsVSminutesPlayed.png}
     \caption{Goals vs. Minutes Played}
     \label{fig:minutes}
 \end{figure}
@@ -559,7 +556,7 @@ Playing more gives more chances to score, but minutes alone explain little: many
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{avgAssistBypos.png}
+    \includegraphics[width=0.7\textwidth]{avgAssistBypos.png}
     \caption{Average Assists by Position}
     \label{fig:avg_assists}
 \end{figure}
@@ -577,7 +574,7 @@ Chance creation is more evenly spread across outfield positions than goal-scorin
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{top10scorers.png}
+    \includegraphics[width=0.75\textwidth]{top10scorers.png}
     \caption{Top 10 Goal Scorers}
     \label{fig:top_scorers}
 \end{figure}
@@ -594,7 +591,7 @@ The top 10 scorers account for 40 of the 206 goals in the dataset (19\%), even t
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{goalsVSassists.png}
+    \includegraphics[width=0.55\textwidth]{goalsVSassists.png}
     \caption{Relationship Between Goals and Assists}
     \label{fig:goals_assists}
 \end{figure}
@@ -611,7 +608,7 @@ Scoring and creating are largely separate skills in this data: players who score
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{COUNTRIES.png}
+    \includegraphics[width=0.7\textwidth]{COUNTRIES.png}
     \caption{Top 10 Nationalities}
     \label{fig:nationalities}
 \end{figure}
@@ -628,7 +625,7 @@ Although players come from 71 countries, the ten most common nationalities make 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.65\textwidth]{top10teams.png}
+    \includegraphics[width=0.6\textwidth]{top10teams.png}
     \caption{Top 10 Teams by Total Goals}
     \label{fig:top_teams}
 \end{figure}
@@ -646,7 +643,7 @@ Team totals are close together below the top three, with several teams on 9 or 1
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{passingAcc.png}
+    \includegraphics[width=0.7\textwidth]{passingAcc.png}
     \caption{Passing Accuracy by Position}
     \label{fig:passing_accuracy}
 \end{figure}
@@ -794,7 +791,7 @@ Midfielder & 190 & 31.57 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\textwidth]{topSpeedBox.png}
+\includegraphics[width=0.7\textwidth]{topSpeedBox.png}
 \caption{Top Speed Distribution by Position}
 \label{fig:topspeed-box}
 \end{figure}
@@ -866,7 +863,7 @@ positions.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{image.png}
+\includegraphics[width=0.8\textwidth]{image.png}
 \caption{Top Speed Density by Position}
 \label{fig:topspeed-density}
 \end{figure}
@@ -975,7 +972,7 @@ Test R-squared & 0.9888836 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{Screenshot 2026-12-20 204329.png}
+    \includegraphics[width=0.8\textwidth]{Screenshot 2026-12-20 204329.png}
     \caption{Linear Regression: Passes Attempted vs Passes Completed}
     \label{fig:regression}
 \end{figure}
@@ -1078,7 +1075,7 @@ Test R-squared & 0.0510 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{goalsVSminutesRegression.png}
+    \includegraphics[width=0.8\textwidth]{goalsVSminutesRegression.png}
     \caption{Linear Regression: Minutes Played vs Goals (Test Data)}
     \label{fig:regression-goals}
 \end{figure}
@@ -1172,7 +1169,6 @@ K-Means because they have different measurement scales.
 Scaling ensures that variables with larger numerical
 values do not dominate the clustering process.
 
-\newpage
 
 \section{Choosing the Optimal Number of Clusters}
 
@@ -1192,7 +1188,7 @@ for the K-Means clustering model.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{wcss.png}
+    \includegraphics[width=0.75\textwidth]{wcss.png}
     \caption{Elbow Method for Selecting the Number of Clusters}
     \label{fig:elbow}
 \end{figure}
@@ -1209,7 +1205,7 @@ identical values do not overlap.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{kmeans.png}
+    \includegraphics[width=0.75\textwidth]{kmeans.png}
     \caption{K-Means Clustering Results: Goals vs Assists}
     \label{fig:kmeans}
 \end{figure}
@@ -1229,7 +1225,7 @@ by low passing accuracy.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\textwidth]{kmeansPairs.png}
+    \includegraphics[width=0.85\textwidth]{kmeansPairs.png}
     \caption{K-Means Clusters Across All Four Variables}
     \label{fig:kmeans-pairs}
 \end{figure}
@@ -1329,7 +1325,7 @@ more with their neighbours.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{silhouette.png}
+    \includegraphics[width=0.8\textwidth]{silhouette.png}
     \caption{Silhouette Plot for K-Means (K = 5)}
     \label{fig:silhouette}
 \end{figure}
@@ -1337,7 +1333,6 @@ more with their neighbours.
 Overall, the K-Means model provides a useful
 exploratory grouping of players, but the separation
 between clusters is not particularly strong.
-\newpage
 \section{Cluster Interpretation}
 \label{sec:cluster-interp}
 
@@ -1456,7 +1451,6 @@ Finally, K-Means clustering was applied to goals, assists, minutes played, and p
 Overall, the project revealed clear differences between positions in both goal-scoring and physical output, and demonstrated how statistical tests and machine learning techniques can be combined to explore football data while taking their limitations into account.
 
 
-\newpage
 \chapter{Project Resources and References}
 
 \section {Project Repository}
