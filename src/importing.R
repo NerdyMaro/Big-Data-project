@@ -1,4 +1,4 @@
-folder_path <- "data"  # relative to the project root (open the .Rproj or run from the project folder)
+folder_path <- "data"
 teams <- read.csv(file.path(folder_path, "teams_data.csv"))
 players_data      <- read.csv(file.path(folder_path, "players_data.csv"), stringsAsFactors = FALSE)
 attacking_data    <- read.csv(file.path(folder_path, "attacking_data.csv"), stringsAsFactors = FALSE)
@@ -16,6 +16,5 @@ merged_players <- merge(merged_players, disciplinary_data, by = "id_player", all
 merged_players <- merge(merged_players, distribution_data, by = "id_player", all = TRUE)
 merged_players <- merge(merged_players, goalkeeping_data, by = "id_player", all = TRUE)
 merged_players <- merge(merged_players, goals_data, by = "id_player", all = TRUE)
-merged_players <- merge(merged_players, key_stats_data, by = "id_player", all = TRUE)
 merged_players <- merge(merged_players, key_stats_data, by = "id_player", all = TRUE)
 df <- merge(merged_players, teams, by.x = "id_team",by.y="team_id", all = TRUE)

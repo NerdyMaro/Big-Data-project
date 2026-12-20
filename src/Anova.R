@@ -1,35 +1,41 @@
 # ==========================================
 # Hypothesis Testing: One-Way ANOVA
-# Comparing Goals Among Player Positions
+# Comparing Top Speed Among Outfield Positions
 # ==========================================
 
 # 1. Generate the Data
 anova_data <- data.frame(
   position = df$field_position,
-  goals = df$goals
+  top_speed = df$top_speed,
+  minutes_played = df$minutes_played
 )
 
 anova_data <- na.omit(anova_data)
+
+anova_data <- anova_data[anova_data$minutes_played >= 90 &
+                           anova_data$position != "Goalkeeper", ]
 
 
 # 2. Summary Statistics
 summary(anova_data)
 
-aggregate(x = anova_data$goals,
+aggregate(x = anova_data$top_speed,
           by = list(anova_data$position),
           FUN = "mean")
 
+table(anova_data$position)
+
 
 # 3. Visualize the Data
-boxplot(goals ~ as.factor(position),
+boxplot(top_speed ~ as.factor(position),
         data = anova_data,
-        main = "Goals Distribution by Position",
+        main = "Top Speed Distribution by Position",
         xlab = "Player Position",
-        ylab = "Goals")
+        ylab = "Top Speed (km/h)")
 
 
 # 4. Fit the ANOVA Model
-model <- aov(goals ~ position, data = anova_data)
+model <- aov(top_speed ~ position, data = anova_data)
 
 summary(model)
 
@@ -40,7 +46,7 @@ summary(model)
 shapiro.test(residuals(model))
 
 # Homogeneity of variances
-bartlett.test(goals ~ position, data = anova_data)
+fligner.test(top_speed ~ position, data = anova_data)
 
 
 # 6. Post-Hoc Test
@@ -50,15 +56,10 @@ TukeyHSD(model)
 # 7. Visualize Group Distributions
 library(lattice)
 
-densityplot(~ goals,
+densityplot(~ top_speed,
             group = position,
             data = anova_data,
             auto.key = TRUE)
 
-densityplot(~ log10(goals + 1),
-            group = position,
-            data = anova_data,
-            auto.key = TRUE)
-
-densityplot(~ goals | position,
+densityplot(~ top_speed | position,
             data = anova_data)

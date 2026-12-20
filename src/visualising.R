@@ -14,24 +14,22 @@ barplot(table(df$field_position),
 
 
 position_count <- table(df$field_position)
-names<-c("Defender" , "Forward" , "GoalKeeper" , "Midifielder" )
-percent <-position_count/sum(position_count)*100
-names<-paste(names,percent)
-names<-paste(names , "%" ,sep="")
-pie(position_count,labels=names,
+percent <- round(position_count / sum(position_count) * 100, 1)
+pie_labels <- paste0(names(position_count), " ", percent, "%")
+pie(position_count, labels = pie_labels,
     main = "Players by Position",
     col = c("skyblue", "orange", "pink", "lightgreen"))
+par(mfrow = c(1, 1))
 
 
 # Goals Distribution
-hist(df$goals,
-     main = "Goals Distribution",
-     xlab = "Goals",
-     col = "pink",
-     xlim=c(0,6),
-     ylim=c(0,600)
-     ,
-     breaks=6)
+barplot(table(factor(df$goals, levels = 0:5)),
+        main = "Goals Distribution",
+        xlab = "Goals",
+        ylab = "Frequency",
+        col = "pink",
+        ylim = c(0, 600),
+        space = 0)
 
 # Average Goals by Position
 avg_goals <- aggregate(df$goals, list(df$field_position), FUN=mean)
@@ -43,7 +41,7 @@ barplot(avg_goals$x,names.arg=avg_goals$Group.1,
 
 # Goals vs Minutes Played
 
-plot(df$minutes_played.x, df$goals,
+plot(df$minutes_played, df$goals,
      main = "Goals vs Minutes Played",
      xlab = "Minutes Played",
      ylab = "Goals",

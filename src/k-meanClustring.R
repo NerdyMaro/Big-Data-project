@@ -1,7 +1,7 @@
 
 # Select the variables
 cluster_data <- df[, c("goals", "assists",
-                       "minutes_played.x", "passing_accuracy...")]
+                       "minutes_played", "passing_accuracy...")]
 
 # Scale
 scaled_data <- scale(cluster_data)
@@ -35,19 +35,22 @@ print(cluster_sizes)
 
 
 # Visualize the clusters
-plot(scaled_data[, 1], scaled_data[, 2],
+set.seed(201106)
+plot(jitter(cluster_data$goals, amount = 0.2),
+     jitter(cluster_data$assists, amount = 0.2),
      col = km$cluster,
      pch = 19,
-     main = "K-Means Clustering (K = 5)",
-     xlab = "Goals",
-     ylab = "Assists",
-     cex = 1.5)
+     main = "K-Means Clustering (K = 5): Goals vs Assists",
+     xlab = "Goals (jittered)",
+     ylab = "Assists (jittered)",
+     cex = 1.2)
+legend("topright", legend = paste("Cluster", 1:5), col = 1:5, pch = 19)
 
-plot(scaled_data,
-     col = km$cluster,
-     pch = 19,
-     main = "K-Means Clustering (K = 5)",
-     cex = 2)
+pairs(cluster_data,
+      labels = c("Goals", "Assists", "Minutes Played", "Passing Accuracy (%)"),
+      col = km$cluster,
+      pch = 19,
+      main = "K-Means Clusters Across All Variables (K = 5)")
 
 
 cluster_averages <- aggregate(cluster_data,

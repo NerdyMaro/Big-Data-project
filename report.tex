@@ -16,6 +16,7 @@
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{listings}
+\usepackage{longtable}
 \lstset{
     language=R,
     basicstyle=\ttfamily\footnotesize,
@@ -205,10 +206,12 @@ The main objectives of this project are:
     playing positions.
 
     \item Apply hypothesis testing to investigate statistical
-    differences between player groups.
+    differences between player groups, in goals scored and
+    in top speed.
 
     \item Use Linear Regression to study the relationship
-    between passes attempted and passes completed.
+    between passes attempted and passes completed, and
+    between minutes played and goals scored.
 
     \item Apply K-Means clustering to group players according
     to their performance statistics.
@@ -226,18 +229,28 @@ obtained from Kaggle.
 \begin{itemize}
     \item Dataset Platform: Kaggle
     \item Dataset Name: UEFA Champions League 2025 Players Data
-    \item Number of Records: 909
-    \item Number of Variables: 60
+    \item Number of Files: 10 CSV files
+    \item Number of Players: 908
+    \item Number of Teams: 36
+    \item Number of Variables after merging: 56
 \end{itemize}
 
+\section{Data Integration}
 
+The dataset is split across ten CSV files. Nine of them hold
+player statistics (one row per player, 908 rows each), and one
+holds team information (36 teams). The player files were merged
+into a single data frame using the shared key \texttt{id\_player},
+and the result was then merged with the teams file by matching
+\texttt{id\_team} with \texttt{team\_id}. Every player matched a
+team.
+
+The merged data frame contained 909 rows and 56 variables. The
+extra row belongs to Aston Villa FC, a team listed in the teams
+file with no players in the player files; it is removed during
+cleaning.
 
 \section{Dataset Features}
-
-% REQUIRED BEFORE FINAL SUBMISSION: Add the specification's 14-variable
-% data dictionary here, with each exact column name, R data type, and unit.
-% These details cannot be safely inferred from the report alone. Obtain them
-% from str() / sapply(df, class) and the dataset documentation.
 
 The dataset contains player information and performance
 statistics, including:
@@ -251,6 +264,78 @@ statistics, including:
     \item Playing Statistics: Minutes played and match
     appearances.
 \end{itemize}
+
+Table~\ref{tab:variables} describes the 50 variables kept in the
+cleaned dataset. All statistics cover the matches each player
+appeared in during the tournament period recorded in the dataset
+(at most 4 matches, 360 minutes).
+
+{\small
+\rowcolors{2}{LightLavender}{white}
+\begin{longtable}{>{\ttfamily}p{4.6cm}p{1.9cm}p{7.2cm}}
+\caption{Variables in the Cleaned Dataset}\label{tab:variables}\\
+\toprule
+\normalfont\textbf{Variable} & \textbf{Type} & \textbf{Description} \\
+\midrule
+\endfirsthead
+\toprule
+\normalfont\textbf{Variable} & \textbf{Type} & \textbf{Description} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+id\_team & Integer & Team identifier (join key) \\
+id\_player & Integer & Player identifier (join key) \\
+player\_name & Character & Player's name \\
+nationality & Character & Player's nationality (71 countries) \\
+field\_position & Character & Defender, Forward, Goalkeeper or Midfielder \\
+age & Integer & Age in years (16--39) \\
+assists & Integer & Assists provided \\
+corners\_taken & Integer & Corner kicks taken \\
+offsides & Integer & Times caught offside \\
+dribbles & Integer & Dribbles attempted \\
+total\_attempts & Integer & Total shots \\
+attempts\_on\_target & Integer & Shots on target \\
+attempts\_off\_target & Integer & Shots off target \\
+blocked & Integer & Shots blocked \\
+balls\_recovered & Integer & Balls recovered \\
+tackles & Integer & Tackles made \\
+tackles\_won & Integer & Tackles won \\
+tackles\_lost & Integer & Tackles lost \\
+clearance\_attempted & Integer & Clearances attempted \\
+fouls\_committed & Integer & Fouls committed \\
+fouls\_suffered & Integer & Fouls suffered \\
+yellow\_cards & Integer & Yellow cards received \\
+red\_cards & Integer & Red cards received \\
+passing\_accuracy... & Numeric & Percentage of passes completed (0--100) \\
+passes\_attempted & Integer & Passes attempted \\
+passes\_completed & Integer & Passes completed \\
+crossing\_accuracy... & Numeric & Percentage of crosses completed (0--100) \\
+crosses\_attempted & Integer & Crosses attempted \\
+crosses\_completed & Integer & Crosses completed \\
+free\_kick\_taken & Integer & Free kicks taken \\
+matches\_appearance & Integer & Matches played (distribution file, 1--4) \\
+saves & Integer & Saves made (goalkeepers) \\
+goals\_conceded & Integer & Goals conceded (goalkeepers) \\
+saves\_on\_penalty & Integer & Penalty saves (goalkeepers) \\
+clean\_sheets & Integer & Matches without conceding \\
+punches\_made & Integer & Punches made (goalkeepers) \\
+goals & Integer & Goals scored \\
+inside\_area & Integer & Goals scored from inside the box \\
+outside\_area & Integer & Goals scored from outside the box \\
+right\_foot & Integer & Goals scored with the right foot \\
+left\_foot & Integer & Goals scored with the left foot \\
+head & Integer & Headed goals \\
+other & Integer & Goals scored with another body part \\
+penalties\_scored & Integer & Penalties scored \\
+distance\_covered.km.h. & Numeric & Total distance covered in km \\
+top\_speed & Numeric & Highest recorded speed in km/h \\
+minutes\_played & Integer & Minutes played (1--360) \\
+matches\_appareance & Integer & Matches played (key stats file); identical to \texttt{matches\_appearance} \\
+country & Character & Country of the player's club (16 countries) \\
+team & Character & Club name (35 teams with players) \\
+\end{longtable}
+}
 
 
 \chapter{Data Preprocessing}
@@ -278,11 +363,32 @@ The preprocessing stage included:
     \item Identifying unnecessary or duplicated columns.
     \item Checking unusual and unknown values.
 \end{itemize}
+
+The following columns were removed:
+
+\begin{itemize}
+    \item \texttt{player\_image} and \texttt{logo}: image links
+    that carry no analytical information.
+    \item \texttt{X}: an unnamed row-index column stored in the
+    disciplinary data file.
+    \item \texttt{weight.kg.} and \texttt{height.cm.}: missing for
+    83\% and 80\% of players respectively.
+    \item \texttt{position}: many values were \texttt{UNKNOWN}, and
+    \texttt{field\_position} gives the same information at a more
+    general level with no missing values.
+\end{itemize}
+
+Exactly 182 rows were missing every performance statistic. These
+are 181 players with no recorded match data and the Aston Villa
+row with no players. Since no statistic can be computed for them,
+they were removed.
 \newpage
 \begin{lstlisting}
-# images and logos aren't important for my analysis  
+# images and logos aren't important for my analysis
 df$player_image<-NULL
 df$logo<-NULL
+# unnamed row-index column from the disciplinary file
+df$X<-NULL
 
 colMeans(is.na(df)) * 100
 #weight is 83% na and height is 80.29
@@ -323,18 +429,10 @@ sum(duplicated(df)) # no duplicated data
 \end{lstlisting}
 \section{Final Dataset}
 
-% REQUIRED DELIVERABLE: Export the cleaned dataset from R as a CSV file
-% (for example, write.csv(cleaned_data, "cleaned_ucl_players.csv", row.names=FALSE)).
-% The CSV file itself cannot be created or verified from this LaTeX report.
-
-After preprocessing, the dataset contained 727 player records. The merged
-version contained 60 variables before duplicated columns introduced by the
-merge were removed. After removing those duplicated merge columns, the
-analysis dataset contained 55 variables.
-
-% CONFIRMATION REQUIRED: The 59-to-50 reduction is based on the project
-% information supplied for this revision. Ensure the R cleaning script
-% performs the same duplicate-column removal before exporting the CSV.
+After preprocessing, the dataset contained 727 player records and
+50 variables, down from 909 rows and 56 variables after merging.
+No duplicated records were found. The cleaned dataset was exported
+as \texttt{cleaned\_dataset.csv}.
 
 
 \section{Dataset Splitting}
@@ -355,8 +453,11 @@ ensure reproducibility of the splitting process.
     \item Testing Set: 146 observations.
 \end{itemize}
 
-Both sets contain the same 55 variables as
-the cleaned dataset.
+Both sets contain the same 50 variables as
+the cleaned dataset and were exported as
+\texttt{train\_dataset.csv} and \texttt{test\_dataset.csv}.
+The training set is used to fit the regression models, and the
+testing set is used only to evaluate them.
 
 \chapter{Exploratory Data Analysis (EDA)}
 
@@ -374,7 +475,11 @@ ages in the dataset.
 
 \textbf{Observation:}
 
-The age distribution is right-skewed, peaking at ages 20--25 (approximately 300 players), followed by ages 25--30 (approximately 230 players).
+The age distribution is right-skewed, peaking at ages 20--25 (300 players), followed by ages 25--30 (229 players). The median age is 25, with players ranging from 16 to 39.
+
+\textbf{Interpretation:}
+
+Champions League squads rely mostly on players in their early-to-mid twenties. Few players remain at this level past 35, which is consistent with the physical demands of elite football.
 \newpage
 \section{Players by Position}
 
@@ -390,12 +495,16 @@ position.
 
 \textbf{Observation:}
 
-Midfielders are the most frequent position. Midfielders and defenders together account for more than 70\% of the players, while goalkeepers make up a small minority.
+Midfielders are the most frequent position (36.6\%), followed by defenders (34.0\%), forwards (22.4\%) and goalkeepers (7.0\%).
+
+\textbf{Interpretation:}
+
+The split mirrors how teams line up: most outfield places go to defenders and midfielders, and only one goalkeeper plays at a time. Because positions are unevenly sized, the later comparisons between positions use averages and tests that account for group size rather than raw totals.
 \newpage
 \section{Goals Distribution}
 
-This histogram illustrates how goals are distributed
-among players.
+This bar chart shows how many players scored each number
+of goals.
 
 \begin{figure}[H]
     \centering
@@ -406,7 +515,11 @@ among players.
 
 \textbf{Observation:}
 
-The distribution is strongly right-skewed, with the majority of records in the 0--1 goals range (more than 500 players).
+The distribution is strongly right-skewed: 589 players (81\%) scored no goals, 100 scored one, and only 38 scored two or more.
+
+\textbf{Interpretation:}
+
+Goal-scoring is concentrated in a small group of players. This heavy skew means goals are far from normally distributed, which matters for the hypothesis tests in Chapter~\ref{chap:hyp}.
 
 \section{Average Goals by Position}
 
@@ -418,7 +531,11 @@ The distribution is strongly right-skewed, with the majority of records in the 0
 \end{figure}
 
 \textbf{Observation:}
-Forwards are the players who score the most goals, with an average exceeding 0.6 goals per player.
+Forwards are the players who score the most goals, averaging 0.66 goals per player, followed by midfielders (0.25), defenders (0.13) and goalkeepers (0).
+
+\textbf{Interpretation:}
+
+Goal-scoring follows the attacking role of each position. Forwards average more than double the midfielders' rate; whether this gap is statistically significant is tested in Section~\ref{sec:ttest}.
 \section{Goals vs. Minutes Played}
 
 \begin{figure}[H]
@@ -430,7 +547,11 @@ Forwards are the players who score the most goals, with an average exceeding 0.6
 
 \textbf{Observation:}
 
-Most records sit at 0 goals across all minute totals, with a weak positive trend where higher goal counts (up to 5) appear mostly after 150–200 minutes played.
+Most records sit at 0 goals across all minute totals, with a weak positive trend where higher goal counts (up to 5) appear mostly after 150--200 minutes played.
+
+\textbf{Interpretation:}
+
+Playing more gives more chances to score, but minutes alone explain little: many players with the full 360 minutes scored no goals. This weak relationship is quantified with a regression model in Section~\ref{sec:reg-goals}.
 
 
 
@@ -445,7 +566,11 @@ Most records sit at 0 goals across all minute totals, with a weak positive trend
 
 \textbf{Observation:}
 
-Forward has the highest average assists (0.368), followed by Midfielder (~0.22) and Defender (~0.15), while Goalkeeper is near zero.
+Forwards have the highest average assists (0.368), followed by midfielders (0.226) and defenders (0.154), while goalkeepers recorded none.
+
+\textbf{Interpretation:}
+
+Chance creation is more evenly spread across outfield positions than goal-scoring: midfielders and defenders contribute a larger share of assists than of goals.
 
 
 \section{Top 10 Goal Scorers}
@@ -460,6 +585,10 @@ Forward has the highest average assists (0.368), followed by Midfielder (~0.22) 
 \textbf{Observation:}
 Viktor Gyökeres, Raphinha, Robert Lewandowski, and Harry Kane are tied at the top with 5 goals each.
 
+\textbf{Interpretation:}
+
+The top 10 scorers account for 40 of the 206 goals in the dataset (19\%), even though they are about 1\% of the players. This confirms the concentration seen in the goals distribution.
+
 
 \section{Goals vs Assists}
 
@@ -472,7 +601,11 @@ Viktor Gyökeres, Raphinha, Robert Lewandowski, and Harry Kane are tied at the t
 
 \textbf{Observation:}
 
-Goals and assists show no strong linear relationship, with discrete integer values forming vertical columns across 0–5 goals and 0–4 assists.
+Goals and assists show no strong linear relationship (correlation 0.18), with discrete integer values forming columns across 0--5 goals and 0--4 assists.
+
+\textbf{Interpretation:}
+
+Scoring and creating are largely separate skills in this data: players who score are not necessarily the ones who assist. This is why both variables were kept as separate inputs for clustering.
 
 \section{Top 10 Nationalities}
 
@@ -487,6 +620,10 @@ Goals and assists show no strong linear relationship, with discrete integer valu
 
 France leads with 66 players, followed by Spain with 56 and Germany with 51.
 
+\textbf{Interpretation:}
+
+Although players come from 71 countries, the ten most common nationalities make up 55\% of the players, reflecting the strength of European football nations in the competition.
+
 \section{Top 10 Teams by Goals}
 
 \begin{figure}[H]
@@ -498,7 +635,11 @@ France leads with 66 players, followed by Spain with 56 and Germany with 51.
 
 \textbf{Observation:}
 
-FC Barcelona recorded the highest team total in this dataset, with 14 goals. 
+FC Barcelona recorded the highest team total in this dataset, with 14 goals, followed by Borussia Dortmund (13) and FC Bayern München (11).
+
+\textbf{Interpretation:}
+
+Team totals are close together below the top three, with several teams on 9 or 10 goals. Totals also depend on how many matches each team's players appear in, so they should not be read as a full ranking of attacking strength.
 
 
 \section{Passing Accuracy by Position}
@@ -512,16 +653,22 @@ FC Barcelona recorded the highest team total in this dataset, with 14 goals.
 
 \textbf{Observation:}
 
-All four positions have high median values, but some players have much lower values. Defenders and midfielders have the most noticeable low outliers, reaching 0\%.
-% Add more EDA visualizations using the same structure.
+All four positions have high median values (defenders 89.0\%, midfielders 86.7\%, goalkeepers 83.0\%, forwards 78.0\%), but some players have much lower values. Defenders and midfielders have the most noticeable low outliers, reaching 0\%.
+
+\textbf{Interpretation:}
+
+Forwards have the lowest accuracy, as their passes are made in crowded attacking areas and carry more risk. The very low outliers mostly come from players who attempted only a few passes, where one or two misses produce an extreme percentage; this effect reappears in the clustering results (Section~\ref{sec:cluster-interp}).
 
 \chapter{Hypothesis Testing}
+\label{chap:hyp}
 
 \section{Independent T-Test}
+\label{sec:ttest}
 
 \subsection{Research Question}
 
-Do forwards score significantly more goals than midfielders?
+Do forwards and midfielders differ in the average number of goals
+they score?
 
 \subsection{Hypotheses}
 
@@ -533,9 +680,26 @@ Do forwards score significantly more goals than midfielders?
     average number of goals scored by forwards and midfielders.
 \end{itemize}
 
-\subsection{Results}
+The test uses all 163 forwards and 266 midfielders in the cleaned
+dataset, at a significance level of 0.05.
 
-The Welch Two-Sample T-Test produced the following results:
+\subsection{Normality Check}
+
+The Shapiro-Wilk test was applied to the goals of each group:
+
+\begin{itemize}
+    \item Forwards: $W = 0.633$, p-value $< 2.2 \times 10^{-16}$
+    \item Midfielders: $W = 0.470$, p-value $< 2.2 \times 10^{-16}$
+\end{itemize}
+
+Both groups are clearly not normally distributed, as expected from
+the goals distribution, where 81\% of players scored no goals. The
+Welch t-test was still used because it does not assume equal
+variances and is reasonably robust to non-normality with large
+samples. As a check that does not rely on normality, the Wilcoxon
+rank-sum test was also applied.
+
+\subsection{Results}
 
 \begin{table}[H]
 \centering
@@ -544,44 +708,96 @@ The Welch Two-Sample T-Test produced the following results:
 \toprule
 \textbf{Metric} & \textbf{Value} \\
 \midrule
-T-statistic & 4.262 \\
-Degrees of Freedom & 219.99 \\
-P-value & 0.00003006 \\
-95\% Confidence Interval & (0.2208, 0.6006) \\
 Forward Mean & 0.6626 \\
 Midfielder Mean & 0.2519 \\
+Welch T-statistic & 4.262 \\
+Degrees of Freedom & 219.99 \\
+Welch P-value & $3.006 \times 10^{-5}$ \\
+95\% Confidence Interval & (0.2208, 0.6006) \\
+Wilcoxon W & 26046 \\
+Wilcoxon P-value & $4.225 \times 10^{-6}$ \\
 \bottomrule
 \end{tabular}
-\caption{T-Test Results}
-
+\caption{T-Test and Wilcoxon Test Results}
 \end{table}
 
 \subsection{Conclusion}
 
-Since the p-value is less than 0.05, the null hypothesis
-is rejected.
+Both p-values are far below 0.05, so the null hypothesis is
+rejected. Forwards and midfielders differ significantly in goals
+scored, and the agreement between the Welch t-test and the
+Wilcoxon test shows that the result does not depend on the
+normality assumption.
 
-The results indicate a statistically significant difference
-in goals scored between forwards and midfielders.
-Forwards scored more goals on average in this dataset.
+In practical terms, forwards scored on average 0.41 more goals
+than midfielders (95\% confidence interval 0.22 to 0.60). The
+difference is statistically clear but modest in size, since most
+players in both groups scored no goals.
 
 
 \section{One-Way ANOVA}
+\label{sec:anova}
 
 \subsection{Research Question}
 
-Is there a significant difference in average goals scored
-among the four player positions?
+Is there a significant difference in average top speed among
+outfield player positions (defenders, forwards and midfielders)?
+
+\subsection{Data Selection}
+
+Two filters were applied before the test:
+
+\begin{itemize}
+    \item \textbf{Goalkeepers were excluded}, because their role
+    involves very little sprinting; their average top speed
+    (24.5 km/h) is far below the outfield positions and would
+    dominate the result.
+    \item \textbf{Only players with at least 90 minutes played
+    were kept}, because a top speed recorded over a few minutes
+    does not reflect a player's real maximum.
+\end{itemize}
+
+The final sample contained 502 players: 192 defenders, 120 forwards
+and 190 midfielders.
+
+Top speed was chosen instead of goals because it is a continuous
+measurement with no zero values, which makes it suitable for
+ANOVA. Goals are mostly zero and goalkeepers score none, which
+violates the ANOVA assumptions.
 
 \subsection{Hypotheses}
 
 \begin{itemize}
-    \item $H_0$: All four player positions have equal
-    average goals.
+    \item $H_0$: Defenders, forwards and midfielders have equal
+    average top speed.
 
-    \item $H_1$: At least one player position has a
-    different average number of goals.
+    \item $H_1$: At least one position has a different average
+    top speed.
 \end{itemize}
+
+\subsection{Descriptive Statistics}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{gray!15}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Position} & \textbf{Players} & \textbf{Mean Top Speed (km/h)} \\
+\midrule
+Defender & 192 & 32.46 \\
+Forward & 120 & 32.90 \\
+Midfielder & 190 & 31.57 \\
+\bottomrule
+\end{tabular}
+\caption{Top Speed by Position}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{topSpeedBox.png}
+\caption{Top Speed Distribution by Position}
+\label{fig:topspeed-box}
+\end{figure}
 
 \subsection{Results}
 
@@ -592,9 +808,9 @@ among the four player positions?
 \toprule
 \textbf{Metric} & \textbf{Value} \\
 \midrule
-F-statistic & 24.23 \\
-Degrees of Freedom & (3, 723) \\
-P-value & $5.97 \times 10^{-15}$ \\
+F-statistic & 29.72 \\
+Degrees of Freedom & (2, 499) \\
+P-value & $6.38 \times 10^{-13}$ \\
 \bottomrule
 \end{tabular}
 \caption{ANOVA Results}
@@ -602,31 +818,27 @@ P-value & $5.97 \times 10^{-15}$ \\
 
 \subsection{Assumption Checks}
 
-The Shapiro-Wilk test and Bartlett's test were used to
-check the normality and equal-variance assumptions.
+The Shapiro-Wilk test was used to check the normality of the
+residuals, and the Fligner-Killeen test was used to check the
+equal-variance assumption. The Fligner-Killeen test was chosen
+over Bartlett's test because it does not itself require normally
+distributed data.
 
 \begin{itemize}
-    \item Shapiro-Wilk p-value: $< 2.2 \times 10^{-16}$
-    \item Bartlett's test p-value: $< 2.2 \times 10^{-16}$
+    \item Shapiro-Wilk: $W = 0.994$, p-value $= 0.064$
+    \item Fligner-Killeen: $\chi^2 = 4.56$, p-value $= 0.102$
 \end{itemize}
 
-The results indicate that the normality and equal-variance
-assumptions were not satisfied. Therefore, the ANOVA
-findings should be interpreted cautiously.
+Both p-values are above 0.05, so neither assumption is rejected.
+The residuals are approximately normal and the three positions
+have similar variances, so the ANOVA results can be relied on.
 
 \subsection{Post-hoc Tukey Test}
 
 The Tukey Honestly Significant Difference (HSD) test
-was performed to identify which pairs of player
-positions differ significantly in their average
-number of goals.
-
-The Tukey HSD output obtained from R is shown in
-Figure~\ref{fig:tukey-output}.
-
-
-The results of the pairwise comparisons are presented
-in Table~\ref{tab:tukey}.
+was performed to identify which pairs of positions differ
+significantly in their average top speed. The results are
+presented in Table~\ref{tab:tukey}.
 
 \begin{table}[H]
 \centering
@@ -634,60 +846,67 @@ in Table~\ref{tab:tukey}.
 \label{tab:tukey}
 \small
 \rowcolors{2}{LightLavender}{gray!15}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-\textbf{Comparison} & \textbf{Mean Difference} &
+\textbf{Comparison} & \textbf{Mean Difference} & \textbf{95\% CI} &
 \textbf{Adjusted p-value} & \textbf{Result} \\
 \midrule
-Forward - Defender & 0.5371 & $<0.0001$ & Significant \\
-Goalkeeper - Defender & -0.1255 & 0.6308 & Not Significant \\
-Midfielder - Defender & 0.1264 & 0.1564 & Not Significant \\
-Goalkeeper - Forward & -0.6626 & $<0.0001$ & Significant \\
-Midfielder - Forward & -0.4107 & $<0.0001$ & Significant \\
-Midfielder - Goalkeeper & 0.2519 & 0.0759 & Not Significant \\
+Forward - Defender & 0.434 & (0.007, 0.862) & 0.0454 & Significant \\
+Midfielder - Defender & -0.887 & (-1.263, -0.511) & $<0.0001$ & Significant \\
+Midfielder - Forward & -1.322 & (-1.750, -0.893) & $<0.0001$ & Significant \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The results show significant differences between
-forwards and each of the other three positions.
-However, no statistically significant differences
-were found among defenders, goalkeepers, and
-midfielders at the 0.05 significance level.
+All three pairs differ significantly. Forwards are the fastest,
+defenders are next, and midfielders are the slowest. The
+forward--defender difference is small (0.43 km/h) and only just
+significant, while midfielders are clearly slower than both other
+positions.
 
-This indicates that forwards have significantly
-different goal-scoring performance compared with
-the other player positions.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{image.png}
-\caption{Tukey HSD Test Output in R}
-\label{fig:tukey-output}
+\caption{Top Speed Density by Position}
+\label{fig:topspeed-density}
 \end{figure}
+
+The density plots show that the three distributions have a similar
+bell shape and spread, with the midfielder curve shifted to the
+left.
 
 \subsection{Conclusion}
 
-
-The ANOVA revealed significant differences in average goals among player positions. Tukey HSD showed that forwards differ significantly from the other positions; however, the results should be interpreted cautiously due to violated assumptions.
+The ANOVA shows that top speed differs significantly among outfield
+positions ($F = 29.72$, $p = 6.38 \times 10^{-13}$), and the
+assumption checks support the result. Forwards reach the highest
+top speeds, which fits their role of running into space and behind
+defences. Midfielders, whose role relies more on positioning and
+passing than on sprinting, reach the lowest. The differences are
+around 1 km/h, which is small in absolute terms but consistent
+across hundreds of players.
 
 
 
 
 \chapter{Linear Regression}
 
-\section{Research Question}
+\section{First Model: Passes Attempted vs Passes Completed}
+\label{sec:reg-passes}
+
+\subsection{Research Question}
 
 Can the number of passes attempted predict the number of
 passes completed by a player?
 
-\section{Variables}
+\subsection{Variables}
 
 \begin{itemize}
     \item Independent Variable (X): Passes Attempted.
     \item Dependent Variable (Y): Passes Completed.
 \end{itemize}
 
-\section{Why Linear Regression Was Selected}
+\subsection{Why Linear Regression Was Selected}
 
 Simple Linear Regression was selected because the research question examines
 whether one numerical predictor (passes attempted) is associated with a
@@ -696,7 +915,7 @@ of the direction and strength of the linear relationship between the two
 variables. The model was trained using the training dataset and evaluated
 using the testing dataset to assess its predictive performance on unseen data.
 
-\section{Regression Model}
+\subsection{Regression Model}
 
 A Simple Linear Regression model was applied:
 
@@ -710,7 +929,7 @@ The estimated regression equation based on the training dataset is:
 Passes\ Completed = -4.748360 + 0.919478(Passes\ Attempted)
 \]
 
-\section{Training Results}
+\subsection{Training Results}
 
 \begin{table}[H]
 \centering
@@ -731,7 +950,7 @@ Residual Standard Error & 7.237 \\
 \caption{Linear Regression Training Results}
 \end{table}
 
-\section{Testing Results}
+\subsection{Testing Results}
 
 The trained model was evaluated using the testing dataset.
 The following metrics were calculated by comparing the predicted values
@@ -752,7 +971,7 @@ Test R-squared & 0.9888836 \\
 \caption{Linear Regression Testing Results}
 \end{table}
 
-\section{Regression Visualization}
+\subsection{Regression Visualization}
 
 \begin{figure}[H]
     \centering
@@ -761,7 +980,7 @@ Test R-squared & 0.9888836 \\
     \label{fig:regression}
 \end{figure}
 
-\section{Interpretation}
+\subsection{Interpretation}
 
 The estimated coefficient for passes attempted is positive (0.919478),
 indicating that for each additional pass attempted, the predicted number of
@@ -778,6 +997,131 @@ passes by approximately 5.16 passes on average in absolute terms.
 The similar training and testing $R^2$ values suggest that the model
 maintains strong predictive performance on unseen data and does not show
 a substantial drop in performance between the two datasets.
+
+This very high $R^2$ is expected rather than surprising: a player
+cannot complete more passes than they attempt, and passes completed
+equal passes attempted multiplied by passing accuracy. Since most
+players complete 80--90\% of their passes, the two variables are
+almost proportional. The model therefore confirms a near-direct
+relationship rather than discovering a hidden one, which motivated
+the second model below.
+
+\section{Second Model: Minutes Played vs Goals}
+\label{sec:reg-goals}
+
+\subsection{Research Question}
+
+Can the number of minutes a player plays predict the number of goals
+they score?
+
+\subsection{Variables}
+
+\begin{itemize}
+    \item Independent Variable (X): Minutes Played.
+    \item Dependent Variable (Y): Goals.
+\end{itemize}
+
+The same training and testing sets and the same evaluation
+measures were used as for the first model.
+
+\subsection{Regression Model}
+
+\[
+Goals = \beta_0 + \beta_1(Minutes\ Played) + \epsilon
+\]
+
+The estimated regression equation based on the training dataset is:
+
+\[
+Goals = 0.006812 + 0.001480(Minutes\ Played)
+\]
+
+\subsection{Training Results}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{grey!5}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Intercept & 0.006812 (p = 0.901) \\
+Minutes Played Coefficient & 0.001480 \\
+P-value & $1.82 \times 10^{-9}$ \\
+Multiple R-squared & 0.0606 \\
+Adjusted R-squared & 0.0590 \\
+F-statistic & 37.35 \\
+Residual Standard Error & 0.6952 \\
+\bottomrule
+\end{tabular}
+\caption{Minutes Played vs Goals: Training Results}
+\end{table}
+
+\subsection{Testing Results}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{grey!5}
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Root Mean Squared Error (RMSE) & 0.6918 \\
+Mean Absolute Error (MAE) & 0.4155 \\
+Test R-squared & 0.0510 \\
+\bottomrule
+\end{tabular}
+\caption{Minutes Played vs Goals: Testing Results}
+\end{table}
+
+\subsection{Regression Visualization}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{goalsVSminutesRegression.png}
+    \caption{Linear Regression: Minutes Played vs Goals (Test Data)}
+    \label{fig:regression-goals}
+\end{figure}
+
+\subsection{Interpretation}
+
+The coefficient for minutes played is positive and statistically
+significant ($p = 1.82 \times 10^{-9}$): each additional minute
+adds about 0.0015 predicted goals, or roughly one goal for every
+675 minutes played.
+
+However, the model explains only about 6\% of the variation in goals
+on the training data and 5\% on the test data. The regression line in
+Figure~\ref{fig:regression-goals} stays below one goal across the
+whole range of minutes, while many players with the full 360 minutes
+scored nothing and a few scored three or more. Playing time creates
+the opportunity to score, but whether a player actually scores
+depends mostly on other factors such as position and role.
+
+\section{Comparison of the Two Models}
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{LightLavender}{grey!5}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Passes Model} & \textbf{Goals Model} \\
+\midrule
+Training $R^2$ & 0.9896 & 0.0606 \\
+Test $R^2$ & 0.9889 & 0.0510 \\
+RMSE & 7.52 passes & 0.69 goals \\
+MAE & 5.16 passes & 0.42 goals \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of the Two Regression Models}
+\end{table}
+
+Both models perform similarly on the training and testing sets, so
+neither is overfitting. The passes model is highly accurate because
+its two variables are almost proportional by definition. The goals
+model shows that a statistically significant relationship can still
+have very little predictive power: minutes played is a real but weak
+predictor of goals.
 
 
 
@@ -856,13 +1200,17 @@ for the K-Means clustering model.
 \section{Clustering Results}
 
 The K-Means algorithm was applied using five clusters
-(\(K=5\)). The resulting visualization shows how players
+(\(K=5\)). Figure~\ref{fig:kmeans} shows how players
 are distributed according to their goals and assists.
+Clustering was performed on the standardized variables, but the
+plot uses the original values so that the axes show real goals and
+assists. A small random jitter is added so that players with
+identical values do not overlap.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]{kmeans.png}
-    \caption{K-Means Clustering Results}
+    \caption{K-Means Clustering Results: Goals vs Assists}
     \label{fig:kmeans}
 \end{figure}
 
@@ -873,6 +1221,18 @@ represent players with different attacking contributions.
 This indicates that players have varying performance
 patterns, with a relatively small number of players
 showing higher attacking contributions.
+
+Figure~\ref{fig:kmeans-pairs} shows the clusters across all four
+clustering variables. Clusters 1 and 3 are separated mainly by
+minutes played, clusters 2 and 5 by assists and goals, and cluster 4
+by low passing accuracy.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{kmeansPairs.png}
+    \caption{K-Means Clusters Across All Four Variables}
+    \label{fig:kmeans-pairs}
+\end{figure}
 
 \section{Cluster Evaluation}
 
@@ -962,11 +1322,24 @@ It suggests that players are reasonably grouped within
 their assigned clusters, although some overlap may
 exist between different clusters.
 
+Figure~\ref{fig:silhouette} shows the silhouette width of every
+player. Clusters 1, 3 and 4 are the best defined (average widths
+0.43, 0.41 and 0.42), while clusters 2 (0.26) and 5 (0.31) overlap
+more with their neighbours.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{silhouette.png}
+    \caption{Silhouette Plot for K-Means (K = 5)}
+    \label{fig:silhouette}
+\end{figure}
+
 Overall, the K-Means model provides a useful
 exploratory grouping of players, but the separation
 between clusters is not particularly strong.
 \newpage
 \section{Cluster Interpretation}
+\label{sec:cluster-interp}
 
 To understand the characteristics of each cluster,
 the average values of the selected variables were
@@ -1010,9 +1383,16 @@ patterns among the players:
     by relatively low playing time and low attacking
     contributions.
 
-    \item \textbf{Cluster 4:} Players with the lowest average
-    playing time and noticeably lower passing accuracy
-    compared with the other clusters.
+    \item \textbf{Cluster 4:} Players with too few passes for
+    their passing accuracy to be reliable. This cluster has the
+    lowest average playing time (64.6 minutes) and a median of
+    only 15 passes attempted, compared with 83 across the other
+    clusters. With so few passes, one or two misses produce a very
+    low percentage: 24 of its 62 players attempted fewer than 10
+    passes, and it contains all 7 players with 0\% accuracy.
+    This cluster is therefore a small-sample effect in the passing
+    accuracy variable rather than a group of genuinely poor
+    passers.
 
     \item \textbf{Cluster 5:} Players with the highest
     average number of goals, indicating a stronger
@@ -1026,22 +1406,54 @@ player positions or roles.
 
 
 
+\chapter{Limitations}
+
+\begin{itemize}
+    \item \textbf{Short time span:} the data covers at most four
+    matches (360 minutes) per player, so statistics such as goals
+    and assists are small counts and can change quickly.
+
+    \item \textbf{Skewed goal data:} 81\% of players scored no goals,
+    which violates the normality assumption of the t-test. This was
+    addressed by confirming the result with the Wilcoxon test.
+
+    \item \textbf{Filtered ANOVA sample:} the top speed ANOVA excludes
+    goalkeepers and players with fewer than 90 minutes, so its
+    conclusions apply to regular outfield players only.
+
+    \item \textbf{Simple regression models:} each model uses a single
+    predictor. The passes model is close to a definition, and the
+    goals model explains only about 5\% of the variation.
+
+    \item \textbf{Clustering inputs:} K-Means uses only four variables,
+    and passing accuracy is unreliable for players with very few
+    passes, which produced cluster 4.
+
+    \item \textbf{One random split:} the regression models were
+    evaluated on a single 80:20 split; other splits could give
+    slightly different test results.
+
+    \item \textbf{Correlation, not causation:} all findings describe
+    patterns in the data and do not show that one factor causes
+    another.
+\end{itemize}
+
 \chapter{Conclusion}
 
 
 This project analyzed UEFA Champions League 2025 player statistics through data preprocessing, exploratory data analysis, hypothesis testing, Linear Regression, and K-Means clustering.
 
-First, the exploratory analysis examined player age, nationality, and playing-position distributions. France had the highest number of players (66), followed by Spain (56) and Germany (51). The cleaned dataset contained 727 player records.
+First, ten CSV files were merged into one dataset and cleaned to 727 players and 50 variables. The exploratory analysis showed that most players are aged 20--30, that France (66), Spain (56) and Germany (51) supply the most players, and that goal-scoring is highly concentrated: 81\% of players scored no goals.
 
-Second, the analysis explored player performance across different positions. Forwards had the highest mean number of goals (0.6626), followed by midfielders (0.2519). The Welch two-sample test showed a statistically significant difference between the two groups (t = 4.262, p = 0.00003006).
+Second, forwards scored significantly more goals than midfielders (0.66 vs 0.25 on average). The Welch t-test ($t = 4.262$, $p = 3.0 \times 10^{-5}$) and the Wilcoxon test ($p = 4.2 \times 10^{-6}$) agree, so the result holds despite the skewed data.
 
-Third, the one-way ANOVA indicated significant differences in mean goals among the four playing positions (F = 24.23, p = 5.97 $\times 10^{-15}$). The Tukey HSD test revealed significant differences between forwards and defenders, forwards and midfielders, and forwards and goalkeepers. No significant differences were found among the other position pairs. However, the assumption tests indicated violations of normality and equal variances, so the results should be interpreted cautiously.
+Third, the one-way ANOVA showed that top speed differs among outfield positions ($F = 29.72$, $p = 6.38 \times 10^{-13}$), with both the normality and equal-variance assumptions satisfied. Tukey HSD found all three pairs significantly different: forwards are fastest (32.90 km/h), followed by defenders (32.46 km/h) and midfielders (31.57 km/h).
 
-Fourth, Linear Regression was used to examine the relationship between passes attempted and passes completed. The model achieved a training $R^2$ of 0.9896 and a test $R^2$ of 0.9889, indicating a strong relationship and good predictive performance on the test data.
+Fourth, two Linear Regression models were evaluated on unseen test data. Passes attempted predicted passes completed almost perfectly (test $R^2 = 0.9889$, MAE = 5.16 passes), as expected from their near-proportional relationship. Minutes played was a significant but weak predictor of goals (test $R^2 = 0.051$), showing that playing time alone explains little of who scores.
 
-Finally, K-Means clustering was applied to goals, assists, minutes played, and passing accuracy after standardization. Five clusters were selected using the Elbow Method. The model produced an average Silhouette Score of 0.3914, indicating moderate cluster separation. The largest cluster contained 293 players, while the smallest contained 38 players.
+Finally, K-Means clustering was applied to goals, assists, minutes played, and passing accuracy after standardization. Five clusters were selected using the Elbow Method, with an average Silhouette Score of 0.3914, indicating moderate separation. The clusters identified regular starters, creators, goal scorers, and low-minute players, plus one cluster driven by unreliable passing accuracy for players with very few passes.
 
-Overall, the project revealed several patterns in player performance and demonstrated the usefulness of statistical analysis and machine learning techniques for exploring football data. It also highlighted the importance of considering model limitations when interpreting results.
+Overall, the project revealed clear differences between positions in both goal-scoring and physical output, and demonstrated how statistical tests and machine learning techniques can be combined to explore football data while taking their limitations into account.
 
 
 \newpage

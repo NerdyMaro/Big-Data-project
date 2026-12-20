@@ -6,6 +6,7 @@ dim(df)
 #categorical not important 
 df$player_image<-NULL
 df$logo<-NULL
+df$X<-NULL
 
 colMeans(is.na(df)) * 100 #weight is 83% na and height is 80.29
 df$weight.kg.<- NULL
