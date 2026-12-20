@@ -1,10 +1,11 @@
 
-# Select the variables 
+# Select the variables
 cluster_data <- df[, c("goals", "assists",
                        "minutes_played.x", "passing_accuracy...")]
 
-# Scale 
+# Scale
 scaled_data <- scale(cluster_data)
+
 
 # Elbow Method
 set.seed(201106)
@@ -23,13 +24,15 @@ plot(1:10, wss,
      xlab = "Number of Clusters (K)",
      ylab = "Total Within-Cluster Sum of Squares")
 
-# K-Means with K = 5
+
 set.seed(201106)
 
 km <- kmeans(scaled_data, centers = 5, nstart = 25)
 
-# Display the number of players in each cluster
-table(km$cluster)
+
+cluster_sizes <- table(km$cluster)
+print(cluster_sizes)
+
 
 # Visualize the clusters
 plot(scaled_data[, 1], scaled_data[, 2],
@@ -38,14 +41,28 @@ plot(scaled_data[, 1], scaled_data[, 2],
      main = "K-Means Clustering (K = 5)",
      xlab = "Goals",
      ylab = "Assists",
-     cex=1.5)
+     cex = 1.5)
+
 plot(scaled_data,
      col = km$cluster,
      pch = 19,
      main = "K-Means Clustering (K = 5)",
-     cex=2)
+     cex = 2)
 
-# Display the average values for each cluster
-aggregate(cluster_data,
-          by = list(Cluster = km$cluster),
-          FUN = mean)
+
+cluster_averages <- aggregate(cluster_data,
+                              by = list(Cluster = km$cluster),
+                              FUN = mean)
+
+print(cluster_averages)
+
+
+library(cluster)
+
+sil <- silhouette(km$cluster, dist(scaled_data))
+
+average_silhouette <- mean(sil[, "sil_width"])
+
+cat("Average Silhouette Score:", average_silhouette, "\n")
+
+print(wss)
